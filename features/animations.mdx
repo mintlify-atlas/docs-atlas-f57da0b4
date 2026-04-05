@@ -1,0 +1,121 @@
+---
+title: 'Animations'
+description: 'Four animation styles — Arc, Parabola, Straight, and Static — each configurable per scroll area with independent speed, direction, and crit scaling.'
+---
+
+Each scroll area uses one of four animation styles to move text across the screen. Styles are configured independently per area, so you can use Arc for combat damage in the Outgoing area and Static for cooldown alerts in the Notifications area at the same time.
+
+## Animation styles
+
+### Arc
+
+Text radiates outward from the center of the scroll area at a randomly chosen angle, then curves toward vertical as it travels. The angle spread is ±40 degrees from straight up (or down, depending on scroll direction). Each text entry picks a fresh random angle, so hits fan out naturally during high-damage-rate combat.
+
+The movement uses an ease-out quadratic curve — text starts fast and decelerates naturally. The horizontal component fades as the angle lerps toward vertical over the duration, producing the characteristic arc shape.
+
+```lua
+-- Arc angle: random spread of ±40 degrees per text entry
+local spread = math.pi * 0.44
+arcAngle = (math.random() * spread * 2) - spread
+
+-- Ease-out quadratic
+local eased = 1 - (1 - progress) * (1 - progress)
+local radius = totalDistance * eased
+local currentAngle = arcAngle * (1 - progress * 0.65)
+xOffset = math.sin(currentAngle) * radius
+yOffset = math.cos(currentAngle) * radius * dirMult
+```
+
+**Best for:** Outgoing and Incoming areas during fast-paced combat. The spread prevents overlapping text when many hits arrive in quick succession.
+
+### Parabola
+
+Text moves linearly in the scroll direction while following a sine curve horizontally. The horizontal excursion reaches a maximum at the midpoint of the animation and returns to zero at the end, creating a smooth arc. The horizontal amplitude is 30% of the area's width.
+
+**Best for:** Incoming damage — the curved path makes it visually distinct from outgoing events when both areas are visible simultaneously.
+
+### Straight
+
+Text moves in a straight line — upward or downward depending on the **Direction** setting — at a constant linear rate. No horizontal movement.
+
+**Best for:** Clean, minimal setups where you want predictable, easy-to-read text movement.
+
+### Static
+
+Text appears in place, fades in over the first 10% of its duration, holds at full opacity until 70%, then fades out completely by 100%. There is no positional movement.
+
+**Best for:** The Notifications area. Cooldown ready alerts and low-health warnings are meant to be read, not chased across the screen.
+
+<Tip>
+Set the Notifications area to **Static** animation and increase `animSpeed` slightly so alerts stay visible long enough to register without lingering.
+</Tip>
+
+## Direction
+
+Each scroll area has an independent **Direction** setting: **Up** or **Down**. This controls which way text travels for Straight and Parabola animations, and which hemisphere Arc text fans into.
+
+- **Up** — text moves toward the top of the screen (positive Y offset)
+- **Down** — text moves toward the bottom of the screen (negative Y offset)
+
+Direction is set per area in the Scroll Areas tab.
+
+## Animation speed
+
+The `animSpeed` setting is a multiplier applied to the base animation duration:
+
+```
+duration = 1.2 / animSpeed
+```
+
+The default `animSpeed` of `1.0` produces a duration of `1.2` seconds. Higher values make animations shorter and faster; lower values slow them down.
+
+| animSpeed | Duration |
+|---|---|
+| `0.5` | 2.4 s |
+| `1.0` | 1.2 s (default) |
+| `1.5` | 0.8 s |
+| `2.0` | 0.6 s |
+
+<Warning>
+Values of `0` or below are treated as `1.0` internally to prevent division-by-zero errors.
+</Warning>
+
+## Critical hit scaling
+
+Critical hits receive two visual enhancements beyond normal text:
+
+**Duration doubling.** Crit animations run for twice the calculated duration, so they linger on screen longer than normal hits.
+
+**Decaying shake.** A horizontal sine oscillation is applied at the start of the animation and decays to zero as the animation progresses:
+
+```lua
+shakeX = math.sin(elapsed * 25) * 3 * (1 - progress)
+```
+
+**Font scaling.** The `meta.fontScale` field carries a percentile-based size multiplier. When `meta.fontScale > 1.0`, the font size is scaled up before the text is rendered:
+
+```lua
+if meta and meta.fontScale and meta.fontScale > 1.0 then
+    fontSize = math.floor(fontSize * meta.fontScale + 0.5)
+end
+```
+
+The percentile scaling system compares each hit's amount against a rolling history of recent hits for the same event type. Hits in the top percentile (configurable, default 95th) receive `maxScale` (default `1.5×`) font scaling. This setting is per-character and is controlled from the spam control section of the config UI.
+
+## Alpha fade behavior
+
+All animation styles fade out as the animation completes, but the timing differs:
+
+| Style | Hold phase | Fade phase |
+|---|---|---|
+| Arc, Parabola, Straight | 0–60% of duration at full alpha | 60–100% fades to zero |
+| Static | 0–10% fade in; 10–70% hold; 70–100% fade out |
+
+## Summary table
+
+| Style | Movement | Horizontal motion | Ideal area |
+|---|---|---|---|
+| Arc | Outward from center, curves vertical | Yes — random angle spread | Outgoing, Incoming |
+| Parabola | Linear vertical + sine horizontal | Yes — 30% of width | Incoming |
+| Straight | Linear vertical only | None | Any |
+| Static | None | None | Notifications |

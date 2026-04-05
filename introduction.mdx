@@ -1,0 +1,62 @@
+---
+title: "Introduction"
+description: "What KSBT is, why it exists, and what it can do for your World of Warcraft experience."
+---
+
+Kroth's Scrolling Battle Text (KSBT) replaces WoW's built-in floating combat text with a smarter, more accurate system. The default game display shows every event from every source indiscriminately — in group content this means your screen fills with other players' damage numbers. KSBT solves this by applying **confidence-based attribution**: it evaluates combat log source flags to determine which events are genuinely yours before displaying anything.
+
+The result is a clean, readable combat text display that shows exactly what you care about, positioned and styled exactly how you want it.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Confidence attribution" icon="shield-check" href="/features/confidence-attribution">
+    Scores each combat event against your active casts, pet ownership, auras, and auto-attacks to filter out group noise. Solo threshold is 0.6; group threshold rises to 0.85.
+  </Card>
+  <Card title="Three scroll areas" icon="layer-group" href="/features/scroll-areas">
+    Independent zones for **Outgoing** damage and heals, **Incoming** damage and heals, and **Notifications** (cooldown alerts). Each is draggable, resizable, and independently configured.
+  </Card>
+  <Card title="Full visual control" icon="sliders" href="/configuration/general">
+    Per-area font face, size, outline style, and alpha. Text alignment and scroll direction are also per-area. Number formatting supports Full, Short (4k), and Short without decimal.
+  </Card>
+  <Card title="Animation styles" icon="wand-magic-sparkles" href="/features/animations">
+    Four animation modes — **Arc**, **Parabola**, **Straight**, and **Static** — assigned independently per scroll area with a configurable animation speed.
+  </Card>
+  <Card title="Cooldown tracking" icon="clock" href="/configuration/cooldowns">
+    Tracks a configurable list of spells and fires a ready alert in the Notifications area when a cooldown expires. Comes pre-populated with Restoration Druid cooldowns.
+  </Card>
+  <Card title="Ace3 profiles" icon="user-gear" href="/features/profiles">
+    Full AceDB-3.0 profile support — save separate configurations per character and switch between them from the Profiles tab in the config UI.
+  </Card>
+  <Card title="Spell icons" icon="image" href="/configuration/general">
+    Displays spell icons inline with scrolling text so you can instantly identify the source of a number at a glance. Icon size is configurable.
+  </Card>
+  <Card title="School colors" icon="palette" href="/configuration/media">
+    Per-school damage coloring for all seven schools: Physical, Holy, Fire, Nature, Frost, Shadow, and Arcane. Each color is fully customizable.
+  </Card>
+</CardGroup>
+
+## Additional capabilities
+
+- **Damage merging** — combines rapid hits from the same spell into a single entry with a hit count, reducing clutter during burst windows
+- **Percentile scaling** — scales font size relative to a rolling percentile baseline so your biggest hits stand out visually
+- **Combat-only mode** — suppresses all scroll text outside of active combat
+- **Low health alerts** — plays an audio cue (via LibSharedMedia-3.0) when your health drops below a configurable threshold
+- **Pet aggregation** — routes pet damage through the Outgoing area with a choice between generic ("Pet Hit X") or named pet display
+- **Auto-attack filtering** — show all auto-attacks, crits only, or hide them entirely
+- **Minimap button** — left-click to open config, middle-click to toggle KSBT on/off without opening the UI
+- **Debug mode** — four verbosity levels for diagnosing attribution or display issues
+
+## Compatibility
+
+<Note>
+KSBT targets **WoW: Midnight**, Interface version **120001**, and is listed as addon version **2.0.0**. The TOC also declares compatibility with Interface **120000**. Optional dependencies are Ace3, ElvUI, and LibSharedMedia-3.0 — all three are bundled, so no separate installation is required.
+</Note>
+
+KSBT bundles its own copies of Ace3, AceDB-3.0, AceConfig-3.0, AceGUI-3.0, and LibSharedMedia-3.0. If these libraries are already loaded by another addon, KSBT's pre/post-lib wrapper system detects this and avoids conflicts.
+
+## Get started
+
+<Card title="Installation" icon="download" href="/installation">
+  Download KSBT from GitHub Releases and install it to your AddOns folder.
+</Card>

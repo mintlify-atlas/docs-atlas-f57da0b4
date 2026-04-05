@@ -1,97 +1,61 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Kroth's Scrolling Battle Text"
+description: "Accurate floating combat text for World of Warcraft: Midnight, with confidence-based attribution and full customization."
 ---
 
-## Setting up
+Kroth's Scrolling Battle Text (KSBT) replaces the default WoW floating combat text with a smarter, more accurate system. It uses a confidence-based attribution engine to correctly identify your damage and heals — even in group content — and displays them in fully customizable scroll areas with your choice of fonts, colors, and animations.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download and install KSBT in your WoW AddOns folder in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get KSBT running and configured for your first session.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Configuration" icon="sliders" href="/configuration/general">
+    Explore all settings: scroll areas, fonts, colors, and more.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Slash Commands" icon="terminal" href="/reference/slash-commands">
+    Control KSBT directly from the chat box.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What makes KSBT different
 
-Everything you need to create world-class documentation.
+Unlike the default floating combat text, KSBT uses **confidence scoring** to attribute events correctly. In a raid or group, many damage sources hit the same target — KSBT evaluates combat log flags to determine which events are truly yours before displaying them.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Confidence attribution" icon="shield-check" href="/features/confidence-attribution">
+    Understand how KSBT accurately filters your events from group combat noise.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Scroll areas" icon="layer-group" href="/features/scroll-areas">
+    Three independent zones for outgoing damage, incoming damage, and cooldown alerts.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Animations" icon="wand-magic-sparkles" href="/features/animations">
+    Arc, Parabola, Straight, and Static — configure each scroll area independently.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Profiles" icon="user-gear" href="/features/profiles">
+    Save and switch configurations per character using Ace3 profile support.
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Key features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+- Confidence-based damage and heal attribution using combat log source flags
+- Separate scroll areas for **Outgoing**, **Incoming**, and **Notifications**
+- Fully customizable fonts, sizes, outlines, and alpha per area
+- Draggable scroll area positioning with lock/unlock mode
+- Cooldown tracking with ready alerts for configurable spell lists
+- Per-school damage colors (Physical, Holy, Fire, Nature, Frost, Shadow, Arcane)
+- Spell icons displayed inline with combat text
+- Number formatting: Full, Short (`4k`), or Short with no decimal
+- Combat-only mode — suppress all text outside of active combat
+- Minimap button for quick access and on/off toggle
+- Low health audio alerts via LibSharedMedia-3.0
+- Full Ace3 config UI with multi-character profile support
+
+## Compatibility
+
+<Note>
+KSBT targets **WoW: Midnight** (Interface 120001, version 2.0.0). It uses `UNIT_COMBAT` with spell-cast correlation as a fallback when `COMBAT_LOG_EVENT_UNFILTERED` is unavailable, ensuring compatibility across client builds.
+</Note>

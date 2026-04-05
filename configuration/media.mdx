@@ -1,0 +1,59 @@
+---
+title: "Media"
+description: "Configure sound alerts and damage school colors."
+---
+
+The **Media** tab controls two categories of appearance settings: sound events that trigger on game conditions, and the colors used to represent each damage school.
+
+## Sound events
+
+### Low health warning
+
+KSBT plays a sound when your health drops to or below a configurable threshold.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Low Health Warning sound** | `None` | Sound to play when your health is critically low. The dropdown lists all sounds registered with LibSharedMedia. Select `None` to disable the alert. |
+| **Low Health Threshold** | `20%` | Health percentage at which the warning triggers. The sound plays once each time your health crosses below this threshold. |
+
+<Tip>
+Click **Play Sound** next to the dropdown to preview the selected sound immediately.
+</Tip>
+
+## Damage school colors
+
+When **Use Damage School Colors** is enabled on the [Incoming](/configuration/incoming#color-settings) tab, KSBT colors incoming damage numbers by the school of the hit. You can customize the color for each of the seven WoW damage schools here.
+
+Click any color swatch to open the color picker. Changes take effect immediately for new combat text entries.
+
+| School | WoW mask | Default color | Hex |
+|--------|----------|---------------|-----|
+| **Physical** | `0x01` | R 1.00 · G 1.00 · B 0.00 | `#FFFF00` |
+| **Holy** | `0x02` | R 1.00 · G 0.90 · B 0.50 | `#FFE57F` |
+| **Fire** | `0x04` | R 1.00 · G 0.30 · B 0.00 | `#FF4D00` |
+| **Nature** | `0x08` | R 0.30 · G 1.00 · B 0.30 | `#4DFF4D` |
+| **Frost** | `0x10` | R 0.40 · G 0.80 · B 1.00 | `#66CCFF` |
+| **Shadow** | `0x20` | R 0.60 · G 0.20 · B 1.00 | `#9933FF` |
+| **Arcane** | `0x40` | R 1.00 · G 0.50 · B 1.00 | `#FF80FF` |
+
+The **WoW mask** column shows the bitmask value used in `COMBAT_LOG_EVENT_UNFILTERED` school fields. KSBT matches incoming events against these masks to select the correct color.
+
+### Restoring default colors
+
+Click **Reset School Colors to Defaults** at the bottom of the Media tab to restore all seven school colors to the values in the table above. A confirmation dialog prevents accidental resets.
+
+<Note>
+School color changes apply only to new combat text entries. Entries already on screen retain the color they were rendered with.
+</Note>
+
+### Color design rationale
+
+The default palette follows WoW's established conventions for damage school iconography:
+
+- **Physical** (yellow) — matches the physical damage icon's warm metallic hue.
+- **Holy** (warm white) — a soft gold-white reminiscent of holy light effects.
+- **Fire** (orange-red) — the saturated orange of fire spells and fireball projectiles.
+- **Nature** (green) — the bright green of nature spells, poisons, and druid magic.
+- **Frost** (light blue) — the cool pale blue of ice lance, frostbolt, and frost auras.
+- **Shadow** (purple) — the deep violet of shadow magic and void effects.
+- **Arcane** (pink-magenta) — the bright magenta of arcane missiles and mana effects.

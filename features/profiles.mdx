@@ -1,0 +1,85 @@
+---
+title: 'Profiles'
+description: 'Manage multiple configurations using the Ace3 profile system — switch between solo and raiding setups without reconfiguring the addon.'
+---
+
+KSBT uses the Ace3 database library (`AceDB-3.0`) to store its settings. All configuration is organized into **profiles**, which let you maintain completely separate setups — different thresholds, fonts, scroll area positions, and animation styles — and switch between them instantly.
+
+## Where settings are stored
+
+KSBT stores all data in the `KrothSBTDB` SavedVariables file, which WoW writes to disk when you log out. The file contains both profile data (shared configuration) and character-scoped data (per-character settings).
+
+## Profile scope vs character scope
+
+Not all settings live at the same scope:
+
+| Scope | What it covers | Key in SavedVariables |
+|---|---|---|
+| **Profile** | Scroll area positions, fonts, colors, animation styles, cooldown tracking, outgoing/incoming settings | `profile.*` |
+| **Character** | Spam control settings (merge window, throttle thresholds, percentile scaling, spell filters) | `char.spamControl`, `char.spellFilters` |
+
+Profile-scoped settings are **shared** across every character that uses the same profile. If you switch your healer and your DPS to the same profile, they display the same scroll area layout and fonts.
+
+Character-scoped settings are **always per-character**, regardless of which profile is active. This means your spam control thresholds and spell filter list travel with the character, not with the profile.
+
+<Info>
+Spam control settings were migrated from profile scope to character scope in KSBT 2.0. If you upgraded from an earlier version, the migration runs automatically on first load and is tracked by `char.spamControlMigrated`.
+</Info>
+
+## Accessing the profiles UI
+
+The **Profiles** tab in the KSBT config window is powered by `AceDBOptions-3.0` and provides the standard Ace3 profile management interface:
+
+<Steps>
+  <Step title="Open the config UI">
+    Type `/ksbt` in chat or click the minimap button.
+  </Step>
+  <Step title="Navigate to Profiles">
+    Click the **Profiles** tab in the left navigation of the config window.
+  </Step>
+  <Step title="Create, copy, or switch">
+    Use the dropdown to select an existing profile, or click **New** to create a named profile from scratch. **Copy** duplicates the current profile's settings into a new one — useful for creating a raid variant of your solo setup.
+  </Step>
+</Steps>
+
+## Common use cases
+
+<CardGroup cols={2}>
+  <Card title="Solo vs raiding" icon="users">
+    Keep a solo profile with a lower confidence threshold (`0.6`) and relaxed spam control. Switch to a raid profile with the stricter group threshold (`0.85`) and tighter merge windows.
+  </Card>
+  <Card title="Healer layout" icon="heart">
+    Create a healer profile that moves the Incoming area to a more prominent position and uses larger fonts for incoming damage alerts.
+  </Card>
+  <Card title="Minimalist" icon="eye-slash">
+    A second profile with most categories disabled and only critical hits displayed — useful for progression content where clutter is a problem.
+  </Card>
+  <Card title="Per-spec" icon="wand-magic-sparkles">
+    Use separate profiles for each specialization with different cooldown tracking lists and animation styles tuned to that spec's ability pacing.
+  </Card>
+</CardGroup>
+
+## Resetting to defaults
+
+To reset the **current profile** to factory defaults, use the slash command:
+
+```
+/ksbt reset
+```
+
+This restores all profile-scoped settings to their default values as defined in `Defaults.lua`. Character-scoped settings (`char.spamControl`, `char.spellFilters`) are not affected.
+
+<Warning>
+`/ksbt reset` cannot be undone. If you want to preserve your current layout, copy the profile first from the Profiles tab before resetting.
+</Warning>
+
+## Automatic migrations
+
+When KSBT loads, it checks whether saved data needs to be migrated from an older format. Two migrations run automatically if needed:
+
+| Migration | What it does |
+|---|---|
+| **Pixel → percentage offset conversion** | Scroll area positions stored as pixel values in older versions are converted to the percentage-based coordinate system used in KSBT 2.0. |
+| **Spam control scope migration** | Spam control settings previously stored in the profile are moved to character scope (`char.spamControl`). Tracked by `char.spamControlMigrated = true`. |
+
+Migrations are silent and non-destructive. If a migration has already run (tracked by the migration flag), it is skipped on subsequent loads.

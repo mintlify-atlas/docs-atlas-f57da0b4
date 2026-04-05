@@ -1,0 +1,58 @@
+---
+title: "Minimap button"
+description: "Reference for the KSBT minimap button — click actions, dragging, visibility, and saved position."
+---
+
+KSBT places a gear icon button on the minimap ring. The button provides quick access to the configuration panel and a one-click toggle for enabling or disabling the addon without typing a command.
+
+## Click actions
+
+| Click | Action |
+|-------|--------|
+| Left-click | Open the configuration panel |
+| Right-click | Close the configuration panel (if open) |
+| Middle-click | Toggle KSBT on or off |
+
+<Note>
+Middle-clicking toggles the same **Enable KSBT** switch found in the **General** configuration tab. If the configuration panel is open, it updates immediately to reflect the new state.
+</Note>
+
+## Dragging
+
+You can reposition the button by left-clicking and dragging it around the minimap ring. The button is constrained to the minimap ring at all times — it cannot be dragged off it.
+
+The angle is updated continuously during the drag and is saved automatically when you release the button. No confirmation is needed.
+
+## Saved position
+
+The button's position is stored as an angle (in degrees) in:
+
+```lua
+profile.general.minimap.angle
+```
+
+The default angle is **220 degrees**. Angles are measured clockwise from the 3 o'clock position on the minimap ring.
+
+## Showing and hiding
+
+You can hide or show the minimap button in two ways:
+
+- **Slash command:** `/ksbt minimap`
+- **Configuration panel:** **General** tab → **Minimap** section
+
+The visibility state is saved to:
+
+```lua
+profile.general.minimap.hide   -- true = hidden, false = shown (default)
+```
+
+<Tip>
+If you accidentally hide the button and prefer not to retype the command each session, you can re-show it permanently via `/ksbt minimap` or by opening the config panel with `/ksbt` and enabling the button from the General tab.
+</Tip>
+
+## Default values
+
+| Setting | Default |
+|---------|---------|
+| Visible | Yes (`hide = false`) |
+| Angle | 220 degrees |

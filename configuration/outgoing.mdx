@@ -1,0 +1,113 @@
+---
+title: "Outgoing"
+description: "Configure damage dealt, healing done, pet damage, and spam control settings."
+---
+
+The **Outgoing** tab covers everything your character and pets produce: damage dealt, healing done, and the spam control system that merges and filters rapid-fire events. Spam control settings are **per-character** and stored separately from the shared profile.
+
+## Outgoing damage
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Show Outgoing Damage** | `true` | Master toggle for all outgoing damage display. |
+| **Scroll Area** | `Outgoing` | Which scroll area receives outgoing damage events. |
+| **Show Spell Names** | `false` | Appends the spell name after each damage number (e.g., `12,450 Fireball`). |
+| **Show Target Names** | `false` | Appends the target's name alongside the damage number where the API provides it. |
+| **Auto-Attack Display** | `Show All` | Controls how auto-attack and auto-shot hits are shown. See options below. |
+| **Minimum Damage Threshold** | `0` | Suppress outgoing damage events below this value. `0` shows everything. |
+
+### Auto-attack display modes
+
+| Option | Behavior |
+|--------|---------|
+| **Show All** | Every auto-attack hit is displayed, including both normal hits and crits. |
+| **Show Only Crits** | Only auto-attack critical strikes are shown. Normal swings are hidden. |
+| **Hide** | Auto-attack hits are never displayed. Useful for melee classes where auto-attacks produce constant noise. |
+
+## Outgoing healing
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Show Outgoing Healing** | `true` | Master toggle for all outgoing healing display. |
+| **Scroll Area** | `Outgoing` | Which scroll area receives outgoing healing events. |
+| **Show Overhealing** | `false` | Displays the overheal portion of healing events. |
+| **Minimum Healing Threshold** | `0` | Suppress outgoing healing events below this value. `0` shows everything. |
+
+## Pet settings
+
+Pet settings are found on the **Pets** tab in the config UI, but they are documented here because they control outgoing damage and share the same scroll area.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Show Pet Damage** | `true` | Display damage dealt by your pets and guardians. |
+| **Scroll Area** | `Outgoing` | Which scroll area receives pet damage events. |
+| **Aggregation Style** | `Generic ("Pet Hit X")` | How pet damage is labeled. See options below. |
+| **Minimum Pet Damage Threshold** | `0` | Suppress pet damage events below this value. |
+
+### Pet aggregation styles
+
+| Option | Behavior |
+|--------|---------|
+| **Generic ("Pet Hit X")** | Pet damage always displays as `Pet Hit 4,200`. Pet identity is not shown. |
+| **Attempt Pet Name** | KSBT attempts to use your pet's actual name (e.g., `Fluffy Hit 4,200`). In instanced content (dungeons, raids), pet names may be unavailable due to WoW API restrictions and the display falls back to `Pet`. |
+
+## Spam control
+
+Spam control settings are **character-specific** — they are not shared across profiles. This lets you tune merging and throttling independently per character without affecting your other characters.
+
+### Spell merging
+
+Spell merging combines multiple rapid hits from the same spell into a single display entry with an accumulated total.
+
+| Setting | Default | Range | Description |
+|---------|---------|-------|-------------|
+| **Enable Spell Merging** | `true` | — | Master toggle for merging. When disabled, every hit is shown individually. |
+| **Merge Window** | `1.5` s | 0.5–5.0 s | Time window during which hits from the same spell are accumulated. |
+| **Show Merge Count** | `true` | — | Appends a hit counter (e.g., `×3`) when a merged entry contains more than one hit. |
+
+**Example:** With merging enabled and a 1.5 s window, three Rapid Fire ticks that land within 1.5 seconds appear as a single entry `38,200 ×3` instead of three separate numbers.
+
+### Pre-merge thresholds
+
+Pre-merge thresholds filter individual hits *before* they enter the merge window. This removes small hits from the queue entirely.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Pre-Merge Minimum Damage** | `0` | Suppress individual damage hits below this value before they can be merged. |
+| **Pre-Merge Minimum Healing** | `0` | Suppress individual healing hits below this value before they can be merged. |
+| **Hide Auto-Attacks Below** | `0` | Suppress auto-attack hits below this value. Independent from the general damage threshold. |
+
+<Tip>
+Use low pre-merge values (500–2000) to cut noise from small hits while still letting multi-hit abilities accumulate a meaningful merged total.
+</Tip>
+
+### Post-merge thresholds
+
+Post-merge thresholds filter merged totals *after* accumulation. Only applies when **Enable Spell Merging** is on.
+
+| Setting | Default | Range | Description |
+|---------|---------|-------|-------------|
+| **Post-Merge Minimum Damage** | `0` | 0–100,000 | Suppress merged damage totals below this value. |
+| **Post-Merge Minimum Healing** | `0` | 0–100,000 | Suppress merged healing totals below this value. |
+
+<Tip>
+Set post-merge thresholds higher than pre-merge thresholds. This way, a multi-hit ability like Rapid Fire can pass the pre-merge filter individually but only display if its accumulated total is meaningful.
+</Tip>
+
+### Special cases
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Suppress Training Dummy Internal Damage** | `true` | Filters the large internal damage numbers that training dummies generate. These values reflect dummy mechanics, not your actual damage output. |
+
+### Percentile scaling
+
+Percentile scaling increases the font size of exceptionally high hits to make standout moments visually distinct.
+
+| Setting | Default | Range | Description |
+|---------|---------|-------|-------------|
+| **Enable Percentile Scaling** | `true` | — | Master toggle for font size scaling on outlier hits. |
+| **Percentile Threshold** | `95` | 50–99 | Hits above this percentile of your recorded damage distribution are scaled up. Higher values are more selective. |
+| **Maximum Scale** | `1.5` | 1.0–2.0 | Font size multiplier applied to the largest outliers. `1.0` means no change; `2.0` doubles the font size. |
+
+KSBT tracks the damage distribution for each spell independently. A hit that is merely average for one spell will not trigger scaling, while a genuine outlier crit will. The distribution is reset when you log out.

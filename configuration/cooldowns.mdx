@@ -1,0 +1,89 @@
+---
+title: "Cooldowns"
+description: "Configure cooldown ready notifications, tracked spells, and alert sounds."
+---
+
+The **Cooldowns** tab lets you track specific spells and display a notification in a scroll area when each one comes off cooldown. New KSBT installations are pre-populated with the full set of Restoration Druid cooldowns.
+
+## Cooldown notification settings
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Show Cooldown Notifications** | `true` | Master toggle. When disabled, no cooldown alerts are shown regardless of the tracked spell list. |
+| **Scroll Area** | `Notifications` | Which scroll area displays cooldown ready alerts. The default **Notifications** area uses `Static` animation, which makes alerts appear in place and fade rather than scrolling. |
+| **Notification Format** | `%s Ready!` | The text displayed when a tracked spell comes off cooldown. `%s` is replaced with the spell name. For example, `%s Ready!` produces `Swiftmend Ready!`. |
+| **Notification Sound** | `None` | An optional sound to play alongside the visual alert. The dropdown lists all sounds registered with LibSharedMedia. Select `None` to disable audio alerts. |
+
+<Tip>
+Click **Play Sound** next to the sound dropdown to preview the selected sound without waiting for a real cooldown to expire.
+</Tip>
+
+### Notification format examples
+
+| Format string | Output |
+|---------------|--------|
+| `%s Ready!` | `Swiftmend Ready!` |
+| `[%s]` | `[Swiftmend]` |
+| `CD: %s` | `CD: Swiftmend` |
+| `%s` | `Swiftmend` |
+
+## Managing tracked spells
+
+### Adding spells
+
+You can add spells to tracking in two ways:
+
+**By spell ID:**
+1. Look up the spell ID on a WoW database site or use `/script print(GetSpellInfo(spellId))` in-game.
+2. Enter the numeric spell ID in the **Spell ID** field.
+3. Click **Add** or press Enter.
+
+**By drag and drop:**
+Drag a spell from your spellbook or action bar onto the drag target labeled `[ Drag Spell Here ]` in the config panel.
+
+KSBT validates that the spell ID exists before adding it. If the spell name cannot be resolved at the time of adding, the ID is tracked with a fallback label (`Spell #ID`).
+
+### Removing spells
+
+Each tracked spell in the list has an **X** button. Click it to remove the spell from tracking. A confirmation dialog appears before the spell is removed.
+
+## Pre-populated Restoration Druid cooldowns
+
+Fresh KSBT installations are pre-populated with Restoration Druid spells that have meaningful cooldowns. Spells with no cooldown (Rejuvenation, Regrowth, Lifebloom, Efflorescence) are not tracked.
+
+| Spell | Spell ID | Cooldown |
+|-------|----------|---------|
+| Wild Growth | 48438 | 10 s |
+| Swiftmend | 18562 | 15 s |
+| Frenzied Regeneration | 22842 | 18 s |
+| Adaptive Swarm | 391888 | 25 s |
+| Cenarion Ward | 102351 | 30 s |
+| Nature's Swiftness | 132158 | 60 s |
+| Ironbark | 102342 | 90 s |
+| Flourish | 197721 | 90 s |
+| Convoke the Spirits | 391528 | 180 s |
+| Tranquility | 740 | 180 s |
+
+<Note>
+These defaults are generated at load time by `BuildRestoDruidCooldownDefaults()` in `SpellData.lua`. If you play a different class, clear the list and add your own spells. Your tracked spell list is preserved when you use **Reset to Defaults** on the General tab.
+</Note>
+
+## Adding spells for other classes
+
+To track spells from a different class or spec:
+
+<Steps>
+  <Step title="Find the spell ID">
+    Search for the spell on [wowhead.com](https://www.wowhead.com). The spell ID appears in the URL: `https://www.wowhead.com/spell=102342/ironbark` — `102342` is the ID.
+  </Step>
+  <Step title="Enter the spell ID">
+    In the **Spell ID** field on the Cooldowns tab, type the numeric ID and press Enter or click **Add**.
+  </Step>
+  <Step title="Verify the entry">
+    The spell appears in the tracked list with its resolved name. If the name shows as `Spell #ID`, the client has not cached that spell yet — cast the spell once to load its data.
+  </Step>
+</Steps>
+
+<Tip>
+You can track any spell, not just your own class. Tracking a raid cooldown like Heroism (spellID 32182) will alert you when it becomes available again.
+</Tip>

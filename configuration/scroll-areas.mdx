@@ -1,0 +1,143 @@
+---
+title: "Scroll areas"
+description: "Configure the position, size, alignment, and animation of each scroll area."
+---
+
+Scroll areas are the on-screen regions where KSBT displays combat text. Each area has independent geometry, animation, and (optionally) font settings. KSBT ships with three built-in areas, and you can create as many additional areas as you need.
+
+## Built-in areas
+
+| Area | Purpose |
+|------|---------|
+| **Outgoing** | Damage and healing dealt by your character and your pets. |
+| **Incoming** | Damage and healing received by your character. |
+| **Notifications** | Cooldown ready alerts and other one-off messages. |
+
+Every event source (incoming damage, outgoing healing, cooldowns, etc.) has a **Scroll Area** selector that lets you route it to any named area. You can consolidate everything into one area or spread events across many.
+
+## Repositioning areas (unlock mode)
+
+Scroll area positions are set either numerically (using the X/Y offset sliders) or interactively by dragging.
+
+<Steps>
+  <Step title="Unlock scroll areas">
+    Open the config panel (`/ksbt`) and go to the **Scroll Areas** tab. Click **Unlock Scroll Areas**. A semi-transparent frame appears on screen for each area.
+  </Step>
+  <Step title="Drag to position">
+    Click and drag each frame to the position you want. The position updates in real time and the sliders in the config panel update to match.
+  </Step>
+  <Step title="Lock scroll areas">
+    Click **Lock Scroll Areas** to save the positions and hide the drag frames.
+  </Step>
+</Steps>
+
+<Tip>
+Use **Test Selected** (requires unlock mode) to fire three sample events into the selected area so you can preview its animation before committing to a position.
+</Tip>
+
+## Per-area settings
+
+Select an area from the dropdown to configure it. All settings below apply to the currently selected area.
+
+### Geometry
+
+| Setting | Range | Description |
+|---------|-------|-------------|
+| **X Offset (%)** | −50 to +50 | Horizontal position as a percentage of screen width from center. Negative values move left, positive move right. |
+| **Y Offset (%)** | −50 to +50 | Vertical position as a percentage of screen height from center. Negative values move down, positive move up. |
+| **Width** | 100–800 px | Width of the scroll area in pixels. |
+| **Height** | 100–600 px | Height of the scroll area in pixels. |
+
+### Layout and animation
+
+| Setting | Options | Description |
+|---------|---------|-------------|
+| **Text Alignment** | `Left`, `Center`, `Right` | Horizontal alignment of text within the area. |
+| **Scroll Direction** | `Up`, `Down` | Direction text travels as it animates. |
+| **Animation Style** | `Arc`, `Parabola`, `Straight`, `Static` | The motion path each text entry follows. See descriptions below. |
+| **Animation Speed** | 0.25–5.0 | How fast text moves. `1.0` is the default speed; `0.25` is very slow, `5.0` is very fast. Hidden when **Animation Style** is `Static`. |
+
+#### Animation styles
+
+- **Arc** — Text radiates outward from the center at a random angle, then curves toward vertical. Good for combat areas where variety reduces visual monotony.
+- **Parabola** — Text follows a curved arc path.
+- **Straight** — Text travels in a straight line in the scroll direction.
+- **Static** — Text appears in place and fades out without moving. Used by default for the **Notifications** area.
+
+### Font override
+
+By default, each scroll area inherits the **Master Font** set on the [General](/configuration/general#master-font) tab. You can override this per area.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Use Global Font** | `true` | When enabled, this area uses the Master Font. Disable to set area-specific font settings. |
+| **Font Face** | *(inherits)* | Area-specific font face. Visible only when **Use Global Font** is disabled. |
+| **Font Size** | *(inherits)* | 8–32 pt. Visible only when **Use Global Font** is disabled. |
+| **Outline Style** | *(inherits)* | `None`, `Thin`, `Thick`, or `Monochrome`. Visible only when **Use Global Font** is disabled. |
+| **Text Opacity** | *(inherits)* | 0.0–1.0. Visible only when **Use Global Font** is disabled. |
+
+## Default values for built-in areas
+
+<Tabs>
+  <Tab title="Outgoing">
+    | Setting | Default |
+    |---------|---------|
+    | X Offset | `+10%` (right of center) |
+    | Y Offset | `0%` (vertical center) |
+    | Width | `200 px` |
+    | Height | `300 px` |
+    | Text Alignment | `Center` |
+    | Scroll Direction | `Up` |
+    | Animation Style | `Arc` |
+    | Animation Speed | `1.0` |
+  </Tab>
+  <Tab title="Incoming">
+    | Setting | Default |
+    |---------|---------|
+    | X Offset | `−10%` (left of center) |
+    | Y Offset | `0%` (vertical center) |
+    | Width | `200 px` |
+    | Height | `300 px` |
+    | Text Alignment | `Center` |
+    | Scroll Direction | `Up` |
+    | Animation Style | `Arc` |
+    | Animation Speed | `1.0` |
+  </Tab>
+  <Tab title="Notifications">
+    | Setting | Default |
+    |---------|---------|
+    | X Offset | `0%` (horizontal center) |
+    | Y Offset | `+15%` (above center) |
+    | Width | `300 px` |
+    | Height | `100 px` |
+    | Text Alignment | `Center` |
+    | Scroll Direction | `Up` |
+    | Animation Style | `Static` |
+    | Animation Speed | `1.0` |
+  </Tab>
+</Tabs>
+
+## Managing areas
+
+### Creating a new area
+
+Type a name in the **Create New Area** field and press Enter. The new area appears immediately in the scroll area list and in unlock mode.
+
+New areas default to:
+
+```
+xOffset: -20%  |  yOffset: +20%  |  width: 200 px  |  height: 300 px
+alignment: Center  |  direction: Up  |  animation: Straight  |  animSpeed: 1.0
+```
+
+### Renaming an area
+
+Select the area, type a new name in the **Rename Selected** field, then click **Apply Rename**. All event assignments that reference the old name are updated automatically.
+
+### Deleting an area
+
+Select the area and click **Delete Selected**. If you delete the last remaining area, KSBT automatically creates a new default area named **Incoming** to ensure there is always at least one area available.
+
+<Warning>
+Deleting an area does not automatically reassign events that were routing to it. After deletion, check the Incoming, Outgoing, Cooldowns, and Pets tabs to ensure all events are assigned to a valid area.
+</Warning>

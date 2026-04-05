@@ -1,0 +1,123 @@
+---
+title: "FAQ"
+description: "Answers to common questions about KSBT behavior, configuration, and compatibility."
+---
+
+<AccordionGroup>
+
+  <Accordion title="Why don't I see any scrolling text?">
+    Check these three things in order:
+
+    1. **Master enable** — open the config with `/ksbt` and confirm the **Enable** toggle is on. You can also middle-click the minimap button to toggle KSBT on and off.
+    2. **Combat-only mode** — if **General → Combat Only** is enabled, KSBT suppresses all output when you are not in combat. Disable it in the config, or enter combat and check again.
+    3. **Suppressed events** — run `/ksbt debug 1` and hit a target (or take damage). If KSBT is receiving events but blocking them, it will print a `[Debug 1]` message in chat explaining why. Common causes: minimum damage threshold set too high, a per-category toggle disabled, or a spell filter blocking the specific ability.
+
+    If none of the above explains it, use the **Test Selected** button in the **Scroll Areas** tab (unlock the areas first) to fire sample text directly into a scroll area. If the test text appears, the display layer is fine and the issue is in event parsing or filtering. If the test text does not appear, the scroll area may be positioned off-screen — see [Scroll areas reset position every login](#scroll-areas-reset-position-every-login) below.
+  </Accordion>
+
+  <Accordion title="I'm in a group or raid and I see everyone's damage, not just mine.">
+    This should not happen under normal circumstances. KSBT reads the source GUID and source flags from `COMBAT_LOG_EVENT_UNFILTERED` and only displays events attributed to you (or your pet). In a group environment, the confidence threshold rises from `0.6` to `0.85`, making attribution stricter.
+
+    To investigate:
+
+    1. Run `/ksbt debug 2`. KSBT will print the confidence score it computed for each event.
+    2. Attack something and look for events with low scores (below `0.85`) that are still being displayed — this would indicate a bug in the attribution logic.
+    3. Note the event sub-type and spell name from the output and include it in a bug report.
+
+    If you are on a client build where `COMBAT_LOG_EVENT_UNFILTERED` is unavailable (such as the Midnight alpha), KSBT falls back to spell-cast correlation, which is less precise. See [Confidence attribution](/features/confidence-attribution) for a full explanation of how scoring works.
+  </Accordion>
+
+  <Accordion title="The Blizzard default combat text is still showing alongside KSBT.">
+    KSBT can optionally suppress Blizzard's floating combat text by setting the CVars `floatingCombatTextCombatDamage` and `floatingCombatTextCombatHealing` to `0`. Enable this in **General → Suppress Blizzard Damage** and **Suppress Blizzard Healing**.
+
+    However, Blizzard may lock or remove these CVars on some client builds. If you see a warning like `Failed to set floatingCombatTextCombatDamage=0` on login, the CVar is locked and KSBT cannot change it. In that case, disable Blizzard's combat text manually:
+
+    1. Open **Game Menu → Interface**.
+    2. Go to the **Floating Combat Text** section.
+    3. Uncheck **Damage** and **Healing** (or whichever you want to suppress).
+
+    KSBT continues working normally regardless of whether the CVar suppression succeeds.
+  </Accordion>
+
+  <Accordion title="My scroll areas reset position every login.">
+    Scroll area positions are saved per-profile in `KrothSBTDB`. If positions reset each session, the most likely causes are:
+
+    - **No active profile** — KSBT may be loading the default profile, which is shared across all characters that have not been assigned their own profile. Any change made on one character overwrites what another character saved. Create a named profile in **Profiles** and assign it to your character.
+    - **Profile name mismatch** — if you renamed a profile, KSBT may be falling back to the default on login. Open the config, go to the **Profiles** tab, and confirm the correct profile is selected.
+    - **Old pixel offset migration** — on first load after an update, KSBT converts legacy pixel offsets to screen-percentage offsets. This runs once and should not repeat, but if you downgraded and re-upgraded the addon, it may run again. After the migration the positions should stabilize.
+
+    <Tip>
+    Use character-specific profiles (one per character or per role) to keep positions stable. The **Profiles** tab in the config lets you copy, rename, and assign profiles.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="How do I reset everything to defaults?">
+    Type `/ksbt reset`. This calls `db:ResetProfile()` on the current profile, restoring every setting — including scroll area positions, font, thresholds, and toggles — to the factory defaults defined in `Defaults.lua`.
+
+    <Warning>
+    This resets the currently active profile only. Other profiles are not affected. The slash command resets immediately without a confirmation prompt. (The **Reset to Defaults** button in the General tab shows a confirmation dialog before proceeding.)
+    </Warning>
+
+    After resetting, you can reconfigure individual settings in the config panel (`/ksbt`) without needing to restart the game.
+  </Accordion>
+
+  <Accordion title="Can I use different settings for different characters?">
+    Yes. KSBT uses the Ace3 profile system (AceDB-3.0), which lets you create and assign named profiles per character.
+
+    Open the config with `/ksbt`, go to the **Profiles** tab, and:
+
+    - **New** — create a fresh profile with factory defaults.
+    - **Copy** — duplicate the current profile as a starting point for a new one.
+    - **Reset** — reset the current profile to defaults.
+
+    You can assign a different profile to each character, or share one profile across an entire account (e.g., a "healer" profile used by all your healers).
+
+    One setting is always per-character regardless of profile: **spam control** (merge window, throttle thresholds, percentile scaling). These are stored in the `char` scope of AceDB so that each character's combat pace is managed independently.
+  </Accordion>
+
+  <Accordion title="KSBT loaded but I get an error about a CVar not being set.">
+    This is a known, non-fatal warning. On login, KSBT calls `Core:ApplyBlizzardFCTCVars()` which attempts to set `floatingCombatTextCombatDamage` and/or `floatingCombatTextCombatHealing` based on your suppression settings. If Blizzard has locked or removed a CVar in the current patch, the `SetCVar` call fails and KSBT prints a warning.
+
+    The warning looks like:
+
+    ```
+    Failed to set floatingCombatTextCombatDamage=0 (current: nil). Blizzard may be locking this CVar.
+    ```
+
+    KSBT catches this error with `pcall` and continues loading. All other functionality — event parsing, display, cooldowns, profiles — is unaffected. Only the optional Blizzard FCT suppression feature may be partially unavailable.
+
+    If Blizzard restores or renames the CVar in a future patch, KSBT will adapt. In the meantime, disable Blizzard's combat text manually in **Interface → Floating Combat Text**.
+  </Accordion>
+
+  <Accordion title="The scroll areas disappeared from my screen.">
+    The areas exist but are likely positioned outside the visible screen area. This can happen after a resolution change, a UI scale adjustment, or importing settings from a character with a different display setup.
+
+    To recover:
+
+    1. Type `/ksbt reset` to restore all scroll area positions to their default offsets (Outgoing at `+10%` horizontal, Incoming at `-10%` horizontal, Notifications centered at `+15%` vertical).
+    2. Open the config (`/ksbt`) and go to the **Scroll Areas** tab.
+    3. Drag the area frames to your preferred positions, or adjust the `X Offset` and `Y Offset` sliders (values are percentages of screen width/height from center).
+    4. Use **Test Selected** in the Scroll Areas tab to confirm the area is visible on screen.
+
+    <Note>
+    Offsets are stored as screen percentages (range −50 to +50), so positions scale correctly if you change resolution or UI scale.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Where are my settings stored?">
+    KSBT settings are stored in your WoW SavedVariables file:
+
+    ```
+    World of Warcraft\_retail_\WTF\Account\<account>\SavedVariables\KrothSBTDB.lua
+    ```
+
+    This file is written by WoW when you log out or reload the UI. It contains all profile data, the diagnostic event log (if capture is enabled), and character-scoped spam control settings.
+
+    <Warning>
+    Do not edit `KrothSBTDB.lua` manually while WoW is running — your changes will be overwritten on the next logout. If you need to inspect or modify the file, exit the game first.
+    </Warning>
+
+    If you want to share your settings with another character or account, copy the relevant profile block from `KrothSBTDB.lua` and paste it into the other character's SavedVariables file while WoW is closed.
+  </Accordion>
+
+</AccordionGroup>

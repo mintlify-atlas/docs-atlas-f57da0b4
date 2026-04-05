@@ -1,0 +1,79 @@
+---
+title: "Installation"
+description: "Download and install KSBT into your World of Warcraft AddOns folder."
+---
+
+<Note>
+KSBT requires **WoW: Midnight**, Interface version **120001** (also compatible with **120000**). It will not load correctly on older retail or classic clients.
+</Note>
+
+<Steps>
+  <Step title="Download the latest release">
+    Go to the [KSBT Releases page](https://github.com/mlaplante/KSBT/releases) on GitHub and download the `.zip` file from the most recent release.
+
+    Always download from the **Releases** section — the source code archives linked from the main repository page do not include the bundled library files that KSBT requires.
+  </Step>
+
+  <Step title="Extract to your AddOns folder">
+    Unzip the archive and place the `KBST` folder inside your WoW AddOns directory:
+
+    ```
+    World of Warcraft\_retail_\Interface\AddOns\KBST\
+    ```
+
+    After extraction, the folder structure should look like this:
+
+    ```
+    Interface\
+    └── AddOns\
+        └── KBST\
+            ├── KBST.toc
+            ├── Core\
+            ├── Libs\
+            ├── Parser\
+            └── UI\
+    ```
+
+    <Warning>
+    The folder must be named `KBST` (not `KSBT` or `mlaplante-KSBT` or anything else). WoW loads addons by matching the folder name to the `.toc` filename — a mismatch will cause the addon to silently fail to load.
+    </Warning>
+  </Step>
+
+  <Step title="Restart WoW or reload the UI">
+    If WoW is not running, launch it normally and log in to a character. If WoW is already running with a character logged in, type the following in chat to reload the addon environment without a full restart:
+
+    ```
+    /reload
+    ```
+
+    When KSBT loads successfully, you will see this message in your chat frame:
+
+    ```
+    Kroth's Scrolling Battle Text v2.0.0 loaded. Type /ksbt to configure.
+    ```
+  </Step>
+
+  <Step title="Verify the installation">
+    Type `/ksbt` in the chat box to open the KSBT configuration panel. If the panel appears, the addon is installed and running correctly.
+
+    You should also see the KSBT minimap button appear near your minimap. If you do not see it, type `/ksbt minimap` to toggle it on.
+  </Step>
+</Steps>
+
+## Optional dependencies
+
+KSBT bundles all required libraries internally. The following addons are listed as optional dependencies — KSBT will use them if present, but does not require them:
+
+| Addon | Purpose |
+|-------|---------|
+| **Ace3** | If already loaded by another addon, KSBT's pre/post-lib wrapper avoids loading a duplicate copy |
+| **ElvUI** | No direct integration, but KSBT coexists cleanly with ElvUI's UI replacement |
+| **LibSharedMedia-3.0** | Enables additional font and sound choices in the Media configuration tab |
+
+All three are bundled inside the `Libs\` folder, so you do not need to install them separately.
+
+## Updating KSBT
+
+To update to a newer version, delete the existing `KBST` folder from your AddOns directory and repeat the installation steps above with the new download. Your saved settings are stored in `KrothSBTDB` inside WoW's `SavedVariables` folder and will not be affected by deleting the addon folder.
+
+If a new version introduces a settings migration (for example, the scroll area offset conversion from pixels to screen-percentage values), KSBT handles this automatically on first load after the update.

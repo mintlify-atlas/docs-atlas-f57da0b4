@@ -1,0 +1,101 @@
+{
+  "projectType": "general",
+  "projectName": "Kroth's Scrolling Battle Text (KSBT)",
+  "projectDescription": "A World of Warcraft addon that replaces default floating combat text with a confidence-based attribution system, providing accurate scrolling battle text for damage, healing, and cooldowns.",
+  "theme": "aspen",
+  "primaryColor": "#4A9EFF",
+  "lightColor": "#E8E8E8",
+  "darkColor": "#1F2938",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/general",
+              "configuration/scroll-areas",
+              "configuration/incoming",
+              "configuration/outgoing",
+              "configuration/cooldowns",
+              "configuration/media"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/confidence-attribution",
+              "features/scroll-areas",
+              "features/animations",
+              "features/profiles"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "troubleshooting/diagnostics",
+              "troubleshooting/faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "reference/slash-commands",
+              "reference/minimap-button"
+            ]
+          },
+          {
+            "group": "Internals",
+            "pages": [
+              "reference/architecture",
+              "reference/spell-data",
+              "reference/school-colors"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Confidence-based damage and heal attribution using combat log flags",
+    "Three configurable scroll areas: Outgoing, Incoming, and Notifications",
+    "Multiple animation styles: Arc, Parabola, Straight, and Static",
+    "Draggable scroll area positioning with unlock/lock mode",
+    "Combat-only mode to suppress text outside of combat",
+    "Cooldown tracking with configurable notifications for Restoration Druid spells",
+    "Spell icon display inline with scrolling text",
+    "Number formatting with Full, Short, and Short (no decimal) styles",
+    "Per-school damage colors (Holy, Fire, Nature, Frost, Shadow, Arcane)",
+    "Low health audio alerts via LibSharedMedia-3.0",
+    "Ace3 config UI with multi-character profile support",
+    "Minimap button for quick access and toggle",
+    "Debug diagnostics with 4 verbosity levels and SavedVariables event log",
+    "Blizzard default FCT suppression via CVars"
+  ],
+  "publicApiSurface": [
+    "/ksbt — Open configuration panel",
+    "/krothsbt — Open configuration panel (alternate)",
+    "/ksbt debug [0-3] — Set debug level",
+    "/ksbt reset — Reset profile to defaults",
+    "/ksbt version — Print current version",
+    "/ksbt minimap — Toggle minimap button visibility",
+    "KSBT.DisplayText(areaName, text, color, meta) — Emit scrolling text",
+    "KSBT.FormatNumber(amount) — Format a number per profile settings",
+    "KSBT.SchoolColorFromMask(mask) — Resolve school color from bitmask",
+    "KSBT.BuildRestoDruidCooldownDefaults() — Get default cooldown tracking table"
+  ]
+}

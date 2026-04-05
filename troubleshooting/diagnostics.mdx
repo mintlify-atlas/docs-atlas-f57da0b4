@@ -1,0 +1,117 @@
+---
+title: "Diagnostics"
+description: "Use KSBT's built-in debug tools to identify and resolve display problems."
+---
+
+KSBT includes a layered diagnostics system: adjustable debug output levels, in-session event capture to SavedVariables, a live event probe, and a display-chain test. Use these tools progressively — start at level 1 and only go deeper if the problem isn't obvious.
+
+## Debug levels
+
+Set the debug level with `/ksbt debug [0-3]`. The level is saved per-profile in `KrothSBTDB`.
+
+| Level | Name | What it shows |
+|-------|------|---------------|
+| `0` | Off | No extra output. Normal production mode. |
+| `1` | Suppressed | Prints a message each time an event is filtered out (master disable, combat-only gate, throttle, etc.). Start here. |
+| `2` | Confidence | Prints the confidence score computed for each attribution decision. Use this when you suspect you're seeing other players' events. |
+| `3` | All Events | Every CLEU event that reaches the parser, including those discarded immediately. Very verbose — use only when investigating a specific issue and reset to `0` when done. |
+
+```
+/ksbt debug 1      -- Enable suppressed-event output
+/ksbt debug 0      -- Return to production mode
+```
+
+<Warning>
+Level 3 generates a high volume of chat output during combat. Reset to level 0 as soon as you have what you need.
+</Warning>
+
+## Event capture
+
+When `captureEnabled` is `true` in your profile's `diagnostics` block, KSBT writes a structured record of every processed event to `KrothSBTDB` (your SavedVariables file). This lets you inspect what the addon saw after a fight without watching chat in real time.
+
+- **Default**: capture is off (`captureEnabled = false`).
+- **Maximum entries**: 1000, controlled by `DIAG_MAX_ENTRIES`. Once the log is full, the oldest entry is dropped to make room for the new one.
+- **Clearing the log**: call `Addon:ClearDiagnosticLog()` from the Lua console, or reload the UI after setting `captureEnabled = false` — the log persists in SavedVariables until explicitly wiped.
+
+<Note>
+Event capture is intended for advanced debugging and bug reports. Leaving it enabled permanently has a minor memory cost and makes your SavedVariables file larger over time.
+</Note>
+
+## Test display chain
+
+The **Scroll Areas** tab in the config panel provides built-in test animation tools that fire sample text directly into your scroll areas, bypassing event detection. This lets you isolate whether a problem is in event parsing or in the display layer.
+
+- **Test Selected** — fires three sample events into the currently selected area using its configured animation, font, and direction settings. The scroll areas must be unlocked first.
+- **Test All (Unlocked)** — continuously fires sample events into every unlocked area on a 3-second loop. Click **Stop All Tests** to end the loop.
+
+To use either test button, click **Unlock Scroll Areas** first. The test fires two types of events: a simulated damage hit (red text) and a simulated heal (green text), plus a crit variant (gold text with shake).
+
+The underlying test function checks these conditions before firing and reports the first failure to chat:
+
+1. **Master enable** — KSBT must be enabled in settings.
+2. **Combat-only gate** — if combat-only mode is on, you must be in combat (or disable the setting to test).
+3. **Outgoing scroll area exists** — the target area must be present in your profile.
+4. **FireTestText is loaded** — `ScrollAreaFrames.lua` must have loaded successfully.
+
+<Tip>
+If test text doesn't appear on screen after the checks pass, the scroll area is likely positioned off-screen. Check the X/Y offset values in the Scroll Areas tab and use `/ksbt reset` to restore default positions if needed.
+</Tip>
+
+## Diagnostic workflow
+
+Use this sequence to work through a display problem systematically.
+
+<Steps>
+  <Step title="Verify KSBT is enabled">
+    Open the config with `/ksbt` and confirm the **Enable KSBT** toggle is on in the **General** tab. You can also middle-click the minimap button to toggle KSBT on/off directly.
+  </Step>
+
+  <Step title="Check the combat-only setting">
+    If you're not in combat and nothing appears, open the config and look at **General → Combat Only Mode**. Disable it for testing, or enter combat and try again.
+  </Step>
+
+  <Step title="Enable suppressed-event output">
+    Run `/ksbt debug 1`. Hit something (or take damage) and watch chat. If you see `[Debug 1]` lines explaining why events are being dropped — throttle threshold too high, area disabled, spell filtered — that tells you exactly where to look in the config.
+  </Step>
+
+  <Step title="Test the display chain">
+    In the config panel, go to **Scroll Areas**, unlock the areas, then click **Test Selected**. This bypasses all event detection and fires sample text directly into the selected area. If you see the test text on screen, the display layer is working and the issue is upstream in event parsing or filtering. If you don't see it, check scroll area position (X/Y offset values).
+  </Step>
+
+  <Step title="Check confidence attribution (group/raid only)">
+    If you're seeing other players' damage, run `/ksbt debug 2`. The confidence score for each event will appear in chat. A score below the group threshold (`0.85`) means KSBT could not confidently attribute the event to you and should suppress it. If scores look wrong, file a bug report with the output.
+  </Step>
+
+  <Step title="Increase debug verbosity for deep investigation">
+    If the problem is still unclear, run `/ksbt debug 3`. This logs every CLEU event that reaches the parser. Attack something to generate events. Review the output, then run `/ksbt debug 0` to stop the verbose logging.
+  </Step>
+
+  <Step title="Reset debug level">
+    Once you've identified and resolved the issue, run `/ksbt debug 0` to return to production mode.
+  </Step>
+</Steps>
+
+## Common issues
+
+### No text at all
+
+1. Check master enable (step 1 above).
+2. Check combat-only mode (step 2 above).
+3. Run `/ksbt debug 1` and look for suppression messages — these will name the specific gate that is blocking output.
+4. Use the **Test Selected** button in the **Scroll Areas** tab (unlock areas first) to confirm the display layer is functional.
+
+### Text appears but looks wrong
+
+The display layer is working (events are reaching it), but font, color, or animation settings are off. Open the config and check:
+
+- **General → Font** — size, face, outline.
+- **Scroll Areas** — width, height, animation style, and animation speed.
+- **Incoming / Outgoing** — per-category color and threshold settings.
+
+### Seeing other players' damage in a group or raid
+
+KSBT attributes events using source flags from `COMBAT_LOG_EVENT_UNFILTERED`. In a group environment the confidence threshold rises to `0.85` (vs. `0.6` solo). Run `/ksbt debug 2` and inspect the scores printed for each event. If CLEU is unavailable on your client build (e.g., Midnight), KSBT falls back to spell-cast correlation, which is less precise. See [Confidence attribution](/features/confidence-attribution) for details.
+
+### CVar warning on login
+
+KSBT attempts to suppress Blizzard's default floating combat text via `floatingCombatTextCombatDamage` and `floatingCombatTextCombatHealing`. If you see a message like `Failed to set floatingCombatTextCombatDamage=0`, Blizzard is locking that CVar on your client build. KSBT continues working — only the Blizzard FCT suppression feature is affected. Disable Blizzard's combat text manually in **Game Menu → Interface → Floating Combat Text**.

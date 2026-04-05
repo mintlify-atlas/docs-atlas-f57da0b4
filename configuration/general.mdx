@@ -1,0 +1,79 @@
+---
+title: "General"
+description: "Master controls, font settings, number formatting, and global behavior options."
+---
+
+The **General** tab controls the top-level behavior of KSBT: whether it runs at all, when it shows output, how numbers are formatted, and the font applied to all scroll areas by default. Open the config panel with `/ksbt` and select the **General** tab.
+
+## Master controls
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Enable KSBT** | `true` | Master on/off switch. Disabling this stops all KSBT output and suspends all event listeners immediately. |
+| **Combat Only Mode** | `false` | When enabled, KSBT suppresses all output outside of active combat. Useful if you want a clean screen while questing. |
+
+<Tip>
+You can toggle KSBT on and off without opening the config panel by middle-clicking the minimap button.
+</Tip>
+
+## Blizzard FCT suppression
+
+KSBT can attempt to suppress the default Blizzard floating combat text so you don't see duplicate numbers. These options write WoW CVars and may not function on all client builds.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Suppress Blizzard Damage FCT** | `false` | Attempts to hide Blizzard's default damage floaters. |
+| **Suppress Blizzard Healing FCT** | `false` | Attempts to hide Blizzard's default healing floaters. |
+
+<Warning>
+Blizzard may lock or reset these CVars between patches. If you see duplicate numbers, check that these options are still active after a game update.
+</Warning>
+
+## Minimap button
+
+KSBT adds a button to the minimap for quick access to the config panel and the master toggle.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Hide minimap button** | `false` | Removes the minimap button. Use `/ksbt` to open the config panel directly. |
+| **Angle** | `220` | Position of the button around the minimap, measured in degrees (0–360). |
+
+## Spell icons
+
+KSBT can display the icon for the triggering spell or ability inline with its combat text entry.
+
+| Setting | Default | Range | Description |
+|---------|---------|-------|-------------|
+| **Show Spell Icons** | `true` | — | Renders the spell icon to the left of each combat text number. |
+| **Icon Size** | `16` px | 10–32 px | Pixel size of the inline spell icon. Only visible when **Show Spell Icons** is enabled. |
+
+## Number formatting
+
+Controls how damage and healing values are displayed across all scroll areas.
+
+| Setting | Default | Options | Description |
+|---------|---------|---------|-------------|
+| **Format Style** | `Full` | `Full`, `Short`, `Short (no decimal)` | `Full` shows the raw number (`118749`). `Short` abbreviates to `118.7k`. `Short (no decimal)` rounds to `119k`. |
+| **Decimal Places** | `1` | 0, 1, 2 | Number of decimal places used in **Short** mode. Only applies when Format Style is `Short`. |
+
+<Info>
+The **Decimal Places** option is hidden when **Format Style** is set to anything other than `Short`.
+</Info>
+
+## Master font
+
+These font settings apply to every scroll area that has **Use Global Font** enabled (the default for new areas). You can override font settings per scroll area on the [Scroll Areas](/configuration/scroll-areas) tab.
+
+| Setting | Default | Range | Description |
+|---------|---------|-------|-------------|
+| **Font Face** | `Friz Quadrata TT` | Any installed WoW font | The typeface used for all KSBT combat text. The dropdown lists all fonts registered with LibSharedMedia. |
+| **Font Size** | `18` | 8–32 | Base size in points for combat text. Individual events may scale this up via [percentile scaling](/configuration/outgoing#percentile-scaling). |
+| **Outline Style** | `Thin` | `None`, `Thin`, `Thick`, `Monochrome` | Outline applied to all text. `Thin` corresponds to WoW's `OUTLINE` flag; `Thick` to `THICKOUTLINE`; `Monochrome` to `MONOCHROME`. |
+| **Text Opacity** | `1.0` | 0.0–1.0 | Global transparency for all KSBT text. `1.0` is fully opaque, `0.0` is invisible. |
+
+## Quick actions
+
+The bottom of the General tab provides two utility buttons:
+
+- **Reset to Defaults** — Restores all settings to factory values. Your tracked cooldown spells are preserved.
+- **Reload UI** — Reloads the WoW user interface. Useful after making large changes.

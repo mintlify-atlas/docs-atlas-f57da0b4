@@ -1,0 +1,93 @@
+---
+title: "Slash commands"
+description: "Complete reference for all chat commands available in Kroth's Scrolling Battle Text."
+---
+
+KSBT registers two primary slash commands that route to the same handler. All subcommands work with either prefix.
+
+## Command reference
+
+| Command | Description |
+|---------|-------------|
+| `/ksbt` | Open the configuration panel |
+| `/krothsbt` | Open the configuration panel (alternate command) |
+| `/ksbt debug [0-3]` | Set the debug verbosity level |
+| `/ksbt reset` | Reset the current profile to defaults |
+| `/ksbt version` | Print the current addon version to chat |
+| `/ksbt minimap` | Toggle minimap button visibility |
+
+## Commands in detail
+
+### Open configuration
+
+Typing `/ksbt` or `/krothsbt` with no arguments opens the configuration panel.
+
+```text
+/ksbt
+/krothsbt
+```
+
+### Debug level
+
+Sets the diagnostic verbosity. The level is stored in `profile.diagnostics.debugLevel` and persists across sessions.
+
+```text
+/ksbt debug [0-3]
+```
+
+| Level | Name | What it shows |
+|-------|------|---------------|
+| `0` | Off | Production mode — no debug output |
+| `1` | Suppressed | Filtered and suppressed events |
+| `2` | Confidence | Confidence scores for attribution decisions |
+| `3` | All Events | Everything; verbose output suitable for bug reports |
+
+**Examples:**
+
+```text
+/ksbt debug 0
+```
+
+```text
+/ksbt debug 3
+```
+
+<Tip>
+Use level `1` to diagnose why certain events are not appearing. Use level `3` when filing a bug report — it captures every event the parser processes.
+</Tip>
+
+### Reset profile
+
+Resets every setting in the current profile back to factory defaults. Equivalent to clicking **Reset** in the Profiles tab.
+
+```text
+/ksbt reset
+```
+
+<Warning>
+This action is immediate and irreversible. If you want to keep your current layout, switch to a different profile before resetting, or use AceDB's **Copy** feature to save a backup profile first.
+</Warning>
+
+### Print version
+
+Prints the addon name and version number to the chat frame. Useful for bug reports.
+
+```text
+/ksbt version
+```
+
+**Output example:**
+
+```text
+[KrothSBT] Kroth's Scrolling Battle Text v2.0.0
+```
+
+### Toggle minimap button
+
+Toggles the minimap button between visible and hidden. The state is saved to `profile.general.minimap.hide` and persists across sessions.
+
+```text
+/ksbt minimap
+```
+
+You can also control minimap visibility from the **General** configuration tab. See [Minimap button](/reference/minimap-button) for full details.

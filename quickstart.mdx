@@ -1,80 +1,116 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick start"
+description: "Get KSBT running and showing accurate scrolling combat text in your first WoW session."
 ---
 
-## Get started in three steps
+This guide walks you through installing KSBT, verifying it's working, and making the first adjustments to suit your playstyle.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Install KSBT">
+    Download the latest release from [GitHub Releases](https://github.com/mlaplante/KSBT/releases) and extract the `KBST` folder to your AddOns directory:
 
-### Step 1: Set up your local environment
+    ```
+    World of Warcraft\_retail_\Interface\AddOns\KBST\
+    ```
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Then start WoW or type `/reload` if it's already running.
 
-### Step 2: Deploy your changes
+    See [Installation](/installation) for full details.
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Verify the addon loaded">
+    When you log in, KSBT prints a confirmation to your chat:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```
+    Kroth's Scrolling Battle Text v2.0.0 loaded. Type /ksbt to configure.
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    If you don't see this message, check that the addon is enabled in WoW's **AddOns** menu on the character select screen.
+  </Step>
 
-### Step 3: Go live
+  <Step title="Open the configuration panel">
+    Type `/ksbt` in the chat box to open the config panel. You can also **left-click** the minimap button that appears near your minimap.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    The config panel has nine tabs (plus a Profiles tab):
+    - **General** — master enable/disable, fonts, spell icons, number format
+    - **Scroll Areas** — position, size, and animation for each zone
+    - **Incoming** — damage and heals received by you
+    - **Outgoing** — damage and heals you deal
+    - **Pets** — pet damage aggregation
+    - **Spam Control** — merging, throttling, percentile scaling
+    - **Cooldowns** — ready alerts for tracked spells
+    - **Media** — school colors, low health sounds
+    - **Spell Filters** — per-spell show/hide/auto overrides
+    - **Profiles** — create and switch character profiles
+  </Step>
+
+  <Step title="Check your scroll areas">
+    By default, KSBT creates three scroll areas:
+    - **Outgoing** — right of center (x offset +10%)
+    - **Incoming** — left of center (x offset -10%)
+    - **Notifications** — top center (y offset +15%)
+
+    To reposition them, unlock the areas in the **Scroll Areas** tab, drag the colored frames to where you want them on screen, then lock them again.
+  </Step>
+
+  <Step title="Enter combat to see it in action">
+    Attack a target dummy or enter combat. You should see:
+    - Your outgoing damage numbers floating in the **Outgoing** area
+    - Incoming damage numbers in the **Incoming** area
+    - Cooldown ready messages in the **Notifications** area (if any tracked spells are on cooldown)
+
+    If you see nothing, check that the **Enable KSBT** toggle is on in the General tab.
+  </Step>
+</Steps>
+
+## First settings to adjust
+
+| Setting | Location | What to change |
+|---------|----------|----------------|
+| Font size | General → Font | Default is 18; increase for readability |
+| Combat only mode | General | Enable to suppress text outside combat |
+| Auto-attack display | Outgoing → Damage | Set to "Show Only Crits" to reduce noise |
+| Animation style | Scroll Areas | Try "Arc" for damage, "Static" for Notifications |
+| Number format | General | Use "Short" to display `4.2k` instead of `4200` |
+
+## Minimap button
+
+The minimap button provides quick access without opening the chat box:
+
+| Click | Action |
+|-------|--------|
+| Left-click | Open the configuration panel |
+| Right-click | Close the configuration panel |
+| Middle-click | Toggle KSBT on/off |
+
+<Tip>
+Use middle-click on the minimap button to quickly disable KSBT during a cinematic or cutscene without losing your settings.
+</Tip>
+
+## Slash commands reference
+
+| Command | Description |
+|---------|-------------|
+| `/ksbt` | Open configuration panel |
+| `/krothsbt` | Open configuration panel (alternate) |
+| `/ksbt debug [0-3]` | Set debug verbosity level |
+| `/ksbt reset` | Reset current profile to defaults |
+| `/ksbt version` | Print current version |
+| `/ksbt minimap` | Toggle minimap button visibility |
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Configuration" icon="sliders" href="/configuration/general">
+    Explore all settings in depth.
+  </Card>
+  <Card title="Confidence attribution" icon="shield-check" href="/features/confidence-attribution">
+    Learn how KSBT filters your events from group noise.
+  </Card>
+  <Card title="Scroll areas" icon="layer-group" href="/features/scroll-areas">
+    Customize the position and behavior of each display zone.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/troubleshooting/faq">
+    Common issues and how to resolve them.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

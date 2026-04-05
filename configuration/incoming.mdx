@@ -1,0 +1,75 @@
+---
+title: "Incoming"
+description: "Configure how KSBT displays damage and healing received by your character."
+---
+
+The **Incoming** tab controls what KSBT shows when your character takes damage or receives healing. Settings are split into three sections: incoming damage, incoming healing, and color options.
+
+## Incoming damage
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Show Incoming Damage** | `true` | Master toggle for all incoming damage display. |
+| **Scroll Area** | `Incoming` | Which scroll area receives incoming damage events. Change this to route damage to a different area. |
+| **Show Damage Flags** | `true` | Appends flag text — such as **Crushing**, **Glancing**, **Absorb**, **Block**, or **Resist** — after the damage number. |
+| **Minimum Damage Threshold** | `0` | Suppress incoming damage events below this value. `0` shows everything. Useful for filtering out tiny chip damage. |
+
+### About damage flags
+
+Damage flags describe how an individual hit was modified by game mechanics:
+
+| Flag | Meaning |
+|------|---------|
+| **Crushing** | The hit landed as a crushing blow (PvE, attacker level much higher than yours). |
+| **Glancing** | The hit was reduced as a glancing blow. |
+| **Absorb** | Part or all of the hit was absorbed by a shield or absorption effect. |
+| **Block** | Part of the hit was blocked. |
+| **Resist** | Part or all of the hit was resisted (elemental resistance). |
+
+<Note>
+The **Show Damage Flags** option is disabled if the incoming event source cannot provide flag data for the current client build. KSBT detects this capability at runtime and grays out the option automatically.
+</Note>
+
+### Minimum damage threshold
+
+Set a value (for example, `500`) to hide incoming hits below that amount. This removes visual noise from small environmental damage, fall damage, or low-level mobs without affecting larger hits that matter.
+
+## Incoming healing
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Show Incoming Healing** | `true` | Master toggle for all incoming healing display. |
+| **Scroll Area** | `Incoming` | Which scroll area receives incoming healing events. |
+| **Show HoT Ticks Separately** | `true` | Displays each Heal-over-Time tick as its own number. When disabled, only direct heals are shown. |
+| **Minimum Healing Threshold** | `0` | Suppress incoming healing events below this value. `0` shows everything. |
+
+<Note>
+**Show HoT Ticks Separately** is disabled if the incoming event source cannot classify periodic (HoT) healing for the current client build. KSBT detects this capability at runtime.
+</Note>
+
+## Color settings
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Use Damage School Colors** | `true` | Colors incoming damage numbers by the damage school of the hit (Fire, Frost, Shadow, etc.). School colors are configured on the [Media](/configuration/media) tab. |
+| **Custom Color Override** | `r=1, g=1, b=1` (white) | Fallback color applied when **Use Damage School Colors** is disabled. Click the color swatch to change it. |
+
+<Info>
+**Custom Color Override** is grayed out while **Use Damage School Colors** is enabled. Disable school colors to make the custom color picker active.
+</Info>
+
+### School colors reference
+
+When **Use Damage School Colors** is on, each damage school uses the color configured under [Media → Damage School Colors](/configuration/media#damage-school-colors). The defaults are:
+
+| School | Default color |
+|--------|--------------|
+| Physical | Yellow (`#FFFF00`) |
+| Holy | Warm white (`#FFE57F`) |
+| Fire | Orange-red (`#FF4D00`) |
+| Nature | Green (`#4DFF4D`) |
+| Frost | Light blue (`#66CCFF`) |
+| Shadow | Purple (`#9933FF`) |
+| Arcane | Pink-magenta (`#FF80FF`) |
+
+Multi-school hits (such as Spellstrike, which deals both Physical and Arcane) use the color of the primary school.

@@ -1,0 +1,102 @@
+---
+title: "Spell data"
+description: "Built-in Restoration Druid spell database used by KSBT for cooldown tracking and display enrichment."
+---
+
+KSBT ships with a built-in spell database for Restoration Druid, sourced from WoW Midnight (12.0.x). This database powers the cooldown tracking system and enriches scroll text with accurate spell names.
+
+## Data format
+
+Each entry in `KSBT.SPELLS.RESTO_DRUID` uses the following structure:
+
+```lua
+[spellId] = { name = "Spell Name", cooldown = <seconds>, isHoT = <boolean> }
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Human-readable spell name |
+| `cooldown` | number | Cooldown duration in seconds. `0` means no cooldown. |
+| `isHoT` | boolean | `true` if the spell applies a heal-over-time effect |
+
+## Spell table
+
+### Core heals
+
+These spells have no cooldown (`cooldown = 0`) and are tracked primarily for display enrichment.
+
+| Spell ID | Name | Cooldown | HoT |
+|----------|------|----------|-----|
+| 774 | Rejuvenation | — | Yes |
+| 8936 | Regrowth | — | No |
+| 33763 | Lifebloom | — | Yes |
+| 48438 | Wild Growth | 10s | Yes |
+| 18562 | Swiftmend | 15s | No |
+| 145205 | Efflorescence | — | Yes |
+
+### Major cooldowns
+
+| Spell ID | Name | Cooldown | HoT |
+|----------|------|----------|-----|
+| 740 | Tranquility | 180s | Yes |
+| 102342 | Ironbark | 90s | No |
+| 132158 | Nature's Swiftness | 60s | No |
+| 102351 | Cenarion Ward | 30s | Yes |
+
+### Talent cooldowns
+
+| Spell ID | Name | Cooldown | HoT |
+|----------|------|----------|-----|
+| 197721 | Flourish | 90s | No |
+| 391888 | Adaptive Swarm | 25s | Yes |
+| 391528 | Convoke the Spirits | 180s | No |
+| 22842 | Frenzied Regeneration | 18s | No |
+
+### Periodic and proc heals
+
+These spells have no cooldown and are tracked for display only. They never appear in cooldown notifications.
+
+| Spell ID | Name | Cooldown | HoT |
+|----------|------|----------|-----|
+| 207386 | Spring Blossoms | — | Yes |
+| 81262 | Efflorescence (Ground) | — | Yes |
+| 189877 | Infusion of Nature | — | Yes |
+
+## `KSBT.BuildRestoDruidCooldownDefaults()`
+
+Returns a table of all Restoration Druid spell IDs that have a meaningful cooldown (`cooldown > 0`), keyed by spell ID with a value of `true`.
+
+```lua
+function KSBT.BuildRestoDruidCooldownDefaults()
+    local t = {}
+    for spellId, data in pairs(KSBT.SPELLS.RESTO_DRUID) do
+        if data.cooldown > 0 then
+            t[spellId] = true
+        end
+    end
+    return t
+end
+```
+
+**Return value example:**
+
+```lua
+{
+    [48438]  = true,   -- Wild Growth
+    [18562]  = true,   -- Swiftmend
+    [740]    = true,   -- Tranquility
+    [102342] = true,   -- Ironbark
+    [132158] = true,   -- Nature's Swiftness
+    [102351] = true,   -- Cenarion Ward
+    [197721] = true,   -- Flourish
+    [391888] = true,   -- Adaptive Swarm
+    [391528] = true,   -- Convoke the Spirits
+    [22842]  = true,   -- Frenzied Regeneration
+}
+```
+
+This function is called during `Defaults.lua` initialization to pre-populate the `cooldowns.tracked` table. Spells in this table will trigger a cooldown-ready notification when they come off cooldown.
+
+<Note>
+You can add or remove spells from cooldown tracking in the **Cooldowns** configuration tab without editing this file. The defaults only apply to new profiles or after a profile reset.
+</Note>

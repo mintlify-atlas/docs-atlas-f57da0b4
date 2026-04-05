@@ -1,0 +1,94 @@
+---
+title: 'Scroll areas'
+description: 'Three independent display zones — Outgoing, Incoming, and Notifications — each with its own position, size, animation, and font settings.'
+---
+
+KSBT divides your screen into three named scroll areas. Each area is an independent display zone with its own position, size, animation style, scroll direction, and font. You can drag each area to any position on screen, resize it with sliders, and configure it entirely independently of the others.
+
+## The three areas
+
+<CardGroup cols={2}>
+  <Card title="Outgoing" icon="arrow-up-right">
+    Displays damage and heals you deal. Defaults to the right of center. Shows spell damage, heal amounts, and pet damage.
+  </Card>
+  <Card title="Incoming" icon="arrow-down-left">
+    Displays damage and heals you receive. Defaults to the left of center. Shows enemy hits, environmental damage, and incoming heals.
+  </Card>
+  <Card title="Notifications" icon="bell">
+    Displays cooldown ready alerts and system messages. Defaults to the top center of the screen. Uses Static animation by default so alerts are easy to read.
+  </Card>
+  <Card title="Custom areas" icon="plus">
+    Additional scroll areas can be created from the Scroll Areas configuration tab and assigned to any event category.
+  </Card>
+</CardGroup>
+
+## Default positions and settings
+
+| Area | xOffset | yOffset | Width | Height | Direction | Animation |
+|---|---|---|---|---|---|---|
+| Outgoing | `10%` | `0%` | 200 px | 300 px | Up | Arc |
+| Incoming | `-10%` | `0%` | 200 px | 300 px | Up | Arc |
+| Notifications | `0%` | `15%` | 300 px | 100 px | Up | Static |
+
+All three areas default to `Center` text alignment and `animSpeed` of `1.0`.
+
+## Coordinate system
+
+Positions are stored as percentages of the screen dimensions, measured from the center of the screen. This means:
+
+- `xOffset = 0`, `yOffset = 0` places the area at the center of the screen.
+- `xOffset = 10` moves the area 10% of the screen width to the right.
+- `xOffset = -10` moves it 10% to the left.
+- `yOffset = 15` raises it 15% of the screen height above center.
+
+Percentages are converted to pixels at runtime using `UIParent:GetWidth()` and `UIParent:GetHeight()`, so positions remain proportional regardless of your resolution.
+
+**Valid offset range:** `-50` to `+50` percent on both axes.
+
+## Size ranges
+
+| Dimension | Minimum | Maximum |
+|---|---|---|
+| Width | 100 px | 800 px |
+| Height | 100 px | 600 px |
+
+## Per-area configuration
+
+Each scroll area has its own settings, accessible from the **Scroll Areas** tab in the config UI (`/ksbt`):
+
+| Setting | Description |
+|---|---|
+| **xOffset / yOffset** | Position as a percentage of screen size from center |
+| **Width / Height** | Size of the area in pixels |
+| **Direction** | Whether text scrolls **Up** or **Down** |
+| **Animation** | Arc, Parabola, Straight, or Static |
+| **animSpeed** | Multiplier for animation speed (higher = faster) |
+| **Alignment** | Text anchor: Left, Center, or Right |
+| **Font** | Per-area font override, or inherit global font |
+
+## Unlocking and repositioning areas
+
+By default, scroll areas are locked in place and invisible during gameplay. To reposition them:
+
+<Steps>
+  <Step title="Open the config UI">
+    Type `/ksbt` in chat or click the minimap button to open the configuration window.
+  </Step>
+  <Step title="Go to the Scroll Areas tab">
+    Navigate to the **Scroll Areas** tab and click **Unlock Scroll Areas**. Colored overlay frames appear on your screen, one per area.
+  </Step>
+  <Step title="Drag to reposition">
+    Click and drag any overlay frame to move it. The X/Y percentage readout inside each frame updates live as you drag. Position values are clamped to the valid range automatically.
+  </Step>
+  <Step title="Lock when done">
+    Click **Lock Scroll Areas** to hide the overlays and save positions. The new coordinates are written to your saved profile immediately.
+  </Step>
+</Steps>
+
+<Tip>
+While areas are unlocked, click **Test Selected** on any area or **Test All (Unlocked)** to fire sample animations. This lets you preview animation style, font, and speed before locking the layout.
+</Tip>
+
+## How positions are saved
+
+When you drop an area frame after dragging, KSBT calculates the center of the frame relative to `UIParent`'s center, converts the result to a percentage, rounds to one decimal place, and writes it to `KSBT.db.profile.scrollAreas[areaName].xOffset` and `.yOffset`. The AceConfig sliders are notified immediately so the config UI stays in sync.

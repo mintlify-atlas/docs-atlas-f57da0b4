@@ -1,0 +1,171 @@
+---
+title: "Architecture"
+description: "Internal module structure, load order, and event processing pipeline for Kroth's Scrolling Battle Text."
+---
+
+This page documents KSBT's internal structure for addon developers and contributors who want to understand or extend the codebase.
+
+## Load order
+
+The `.toc` file controls the load sequence. Files must be loaded in this order because later modules depend on globals established by earlier ones.
+
+<Steps>
+  <Step title="PreLib">
+    `Core/PreLib.lua` — snapshots any existing Ace3 library wrappers before the bundled libraries load, preventing conflicts with other addons that bundle their own copies.
+  </Step>
+  <Step title="Libraries">
+    Bundled Ace3 and supporting libraries load in dependency order:
+
+    - `LibStub` — versioned library registry
+    - `CallbackHandler-1.0` — event callback infrastructure
+    - `AceAddon-3.0` — addon lifecycle management
+    - `AceConsole-3.0` — slash command and print helpers
+    - `AceDB-3.0` — profile-based saved variables
+    - `AceDBOptions-3.0` — automatic Profiles UI tab
+    - `AceConfig-3.0` (`AceConfigRegistry`, `AceConfigDialog`, `AceConfigCmd`) — options table and dialog framework
+    - `AceGUI-3.0` — widget toolkit used by AceConfigDialog
+    - `LibSharedMedia-3.0` — shared font, sound, and texture registry
+  </Step>
+  <Step title="PostLib">
+    `Core/PostLib.lua` — restores any third-party library wrappers that the bundled libraries may have replaced.
+  </Step>
+  <Step title="Core constants and defaults">
+    `Core/Constants.lua` → `Core/SpellData.lua` → `Core/Defaults.lua` → `Core/Init.lua` → `Core/Diagnostics.lua`
+
+    Constants and defaults must be available before `Init.lua` calls `AceDB-3.0:New()`.
+  </Step>
+  <Step title="Core orchestration modules">
+    `Core/Core.lua`, `Core/Incoming_Probe.lua`, `Core/Outgoing_Probe.lua`, `Core/MinimapButton.lua`, `Core/LowHealth.lua`, `Core/Display_Decide.lua`, `Core/Cooldowns_Decide.lua`, `Core/Combat_Decide.lua`
+  </Step>
+  <Step title="Parser modules">
+    `Parser/Normalize.lua` → `Parser/CombatLog_Detect.lua` → `Parser/Cooldowns_Detect.lua`
+  </Step>
+  <Step title="UI modules">
+    `UI/ConfigTabs.lua` → `UI/Config.lua` → `UI/ScrollAreaFrames.lua`
+
+    Config tabs load before the main config assembler so each tab can register its options before the table is finalized.
+  </Step>
+</Steps>
+
+## Module hierarchy
+
+All files receive the same two upvalues via `local ADDON_NAME, KSBT = ...`. The `KSBT` table is the shared namespace.
+
+### `KSBT` (namespace)
+
+The shared table passed as the second vararg (`...`) to every file. Acts as the global registry for all modules, constants, and helper functions.
+
+### `KSBT.Addon`
+
+The Ace3 addon object created in `Init.lua`:
+
+```lua
+KSBT.Addon = LibStub("AceAddon-3.0"):NewAddon("KrothSBT", "AceConsole-3.0")
+```
+
+Mixins: `AceConsole-3.0` (provides `Print`, `RegisterChatCommand`, `GetArgs`).
+
+Lifecycle callbacks: `OnInitialize`, `OnEnable`, `OnDisable`.
+
+### `KSBT.Core`
+
+The orchestration layer. Coordinates all display and event processing sub-modules.
+
+| Sub-module | File | Responsibility |
+|------------|------|----------------|
+| `KSBT.Core.Display` | `Core/Display_Decide.lua` | Routes emit requests to the scroll area renderer |
+| `KSBT.Core.Combat` | `Core/Combat_Decide.lua` | Evaluates and formats combat events for display |
+| `KSBT.Core.Cooldowns` | `Core/Cooldowns_Decide.lua` | Formats cooldown-ready notifications |
+| `KSBT.Core.IncomingProbe` | `Core/Incoming_Probe.lua` | Evaluates confidence for incoming damage/heals |
+| `KSBT.Core.OutgoingProbe` | `Core/Outgoing_Probe.lua` | Evaluates confidence for outgoing damage/heals |
+| `KSBT.Core.Minimap` | `Core/MinimapButton.lua` | Minimap button creation and management |
+| `KSBT.Core.LowHealth` | `Core/LowHealth.lua` | Low health alerts and sound notifications |
+
+### `KSBT.Parser`
+
+The detection layer. Listens to WoW events and normalizes raw payloads into structured event tables.
+
+| Sub-module | File | Responsibility |
+|------------|------|----------------|
+| `KSBT.Parser.Normalize` | `Parser/Normalize.lua` | Normalizes raw game data into consistent event tables |
+| `KSBT.Parser.CombatLog` | `Parser/CombatLog_Detect.lua` | `COMBAT_LOG_EVENT_UNFILTERED` and `UNIT_COMBAT` handling |
+| `KSBT.Parser.Cooldowns` | `Parser/Cooldowns_Detect.lua` | `SPELL_COOLDOWN_READY` and related cooldown events |
+
+### `KSBT.db`
+
+The AceDB-3.0 database reference, set during `OnInitialize`:
+
+```lua
+KSBT.db = LibStub("AceDB-3.0"):New("KrothSBTDB", KSBT.DEFAULTS, true)
+```
+
+Saved variables are stored in `KrothSBTDB` (declared in the `.toc` file). Profile data is at `KSBT.db.profile`; per-character data (spam control, spell filters) is at `KSBT.db.char`.
+
+## Event processing pipeline
+
+```text
+WoW game events
+      │
+      ▼
+Parser layer (CombatLog_Detect, Cooldowns_Detect)
+  • Listens to COMBAT_LOG_EVENT_UNFILTERED, UNIT_COMBAT,
+    UNIT_SPELLCAST_SUCCEEDED
+  • Parses raw CLEU payloads via CombatLogGetCurrentEventInfo()
+  • Normalizes events into structured tables
+  • Routes outgoing events to OutgoingProbe
+  • Routes incoming events to IncomingProbe
+      │
+      ▼
+Core probe layer (Incoming_Probe, Outgoing_Probe)
+  • Evaluates confidence score for attribution
+  • Applies spam control: merging, throttling, deduplication
+  • Passes events above threshold to Display.Emit()
+      │
+      ▼
+Display.Emit() — Core/Display_Decide.lua
+  • Checks master enable and combat-only mode
+  • Looks up the target scroll area from the profile
+  • Resolves font, color, and animation settings
+  • Optionally prepends a spell icon texture
+  • Calls FireTestText() (ScrollAreaFrames renderer)
+      │
+      ▼
+ScrollAreaFrames renderer — UI/ScrollAreaFrames.lua
+  • Creates or recycles FontString frames
+  • Runs the configured animation (Arc, Parabola, Straight, Static)
+  • Fades and removes the frame when the animation completes
+```
+
+## Attribution and confidence
+
+The parser uses WoW combat log source and destination flags (`sourceFlags`, `destFlags`) rather than GUID comparison for attribution. This avoids issues with secret GUIDs in restricted encounter content.
+
+Confidence thresholds:
+
+| Context | Threshold |
+|---------|-----------|
+| Solo content | 0.6 |
+| Group content | 0.85 |
+
+Confidence factors contributing to the score:
+
+| Factor | Weight |
+|--------|--------|
+| Direct cast (source flags = player) | 0.7 |
+| Pet ownership | 0.5 |
+| Active aura on target | 0.2 |
+| Auto-attack attribution | 0.3 |
+
+## Bundled libraries
+
+| Library | Purpose |
+|---------|---------|
+| LibStub | Versioned library registry |
+| CallbackHandler-1.0 | Event callback infrastructure |
+| AceAddon-3.0 | Addon lifecycle management |
+| AceConsole-3.0 | Slash command and print helpers |
+| AceDB-3.0 | Profile-based saved variables |
+| AceDBOptions-3.0 | Automatic Profiles UI tab |
+| AceConfig-3.0 | Options table and dialog framework |
+| AceGUI-3.0 | Widget toolkit |
+| LibSharedMedia-3.0 | Shared font, sound, and texture registry |

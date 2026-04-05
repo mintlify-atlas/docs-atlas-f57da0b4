@@ -1,0 +1,105 @@
+---
+title: "School colors"
+description: "Magic school bitmask constants, default colors, and the SchoolColorFromMask API used by KSBT for damage school coloring."
+---
+
+KSBT colors spell damage text by magic school. Each school is identified by a bitmask that matches the WoW combat log API. Colors are fully configurable in the **Media** configuration tab.
+
+## School mask constants
+
+These constants are defined in `Core/Constants.lua` and match the bitmask values used by the WoW combat log (`spellSchool` field in `COMBAT_LOG_EVENT_UNFILTERED`).
+
+| Constant | Hex value | School |
+|----------|-----------|--------|
+| `KSBT.SCHOOL_PHYSICAL` | `0x1` | Physical |
+| `KSBT.SCHOOL_HOLY` | `0x2` | Holy |
+| `KSBT.SCHOOL_FIRE` | `0x4` | Fire |
+| `KSBT.SCHOOL_NATURE` | `0x8` | Nature |
+| `KSBT.SCHOOL_FROST` | `0x10` | Frost |
+| `KSBT.SCHOOL_SHADOW` | `0x20` | Shadow |
+| `KSBT.SCHOOL_ARCANE` | `0x40` | Arcane |
+
+Multi-school spells combine these values with bitwise OR. For example, Spellfire (Fire + Arcane) would have a mask of `0x44`.
+
+## Default colors
+
+These are the factory default colors from `Core/Defaults.lua`, stored under `profile.media.schoolColors`. All values are normalized floats in the `0.0–1.0` range.
+
+| School | Color | RGB (float) | Hex approx. |
+|--------|-------|-------------|-------------|
+| Physical | Yellow | (1.0, 1.0, 0.0) | `#FFFF00` |
+| Holy | Warm white | (1.0, 0.9, 0.5) | `#FFE580` |
+| Fire | Orange-red | (1.0, 0.3, 0.0) | `#FF4D00` |
+| Nature | Green | (0.3, 1.0, 0.3) | `#4DFF4D` |
+| Frost | Light blue | (0.4, 0.8, 1.0) | `#66CCFF` |
+| Shadow | Purple | (0.6, 0.2, 1.0) | `#9933FF` |
+| Arcane | Pink-magenta | (1.0, 0.5, 1.0) | `#FF80FF` |
+
+<Note>
+Physical damage does **not** use a school color in KSBT. Instead, physical hits use a kind-based color: green for heals, red for incoming damage. See the behavior section below.
+</Note>
+
+## `KSBT.SchoolColorFromMask(mask)`
+
+Defined in `Core/Display_Decide.lua`. Returns a color table `{r, g, b}` for the given school bitmask, or `nil` when no school color applies.
+
+```lua
+-- Returns {r, g, b} or nil
+local color = KSBT.SchoolColorFromMask(schoolMask)
+```
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `mask` | number | A school bitmask from the WoW combat log |
+
+### Return value
+
+A table with `r`, `g`, `b` fields (normalized floats), or `nil`.
+
+### Behavior
+
+| Condition | Return value |
+|-----------|-------------|
+| `mask` is not a positive number | `nil` |
+| `mask` is a multi-school bitmask (more than one bit set) | `nil` |
+| `mask == KSBT.SCHOOL_PHYSICAL` (0x1) | `nil` — use kind-based color instead |
+| Any other single-school mask | `{r, g, b}` from `profile.media.schoolColors`, or the built-in default |
+
+### Multi-school handling
+
+Multi-school masks are detected by checking whether `band(mask, mask - 1) ~= 0`. If any combination of school bits is set, the function returns `nil` and no school color override is applied. The text will use the configured default color for that scroll area.
+
+### Physical school handling
+
+Physical attacks (`mask == 0x1`) always return `nil`. The caller is responsible for applying a kind-based color — typically red for incoming damage and green for healing — rather than a school color.
+
+### Example
+
+```lua
+local mask = KSBT.SCHOOL_FIRE  -- 0x4
+
+local color = KSBT.SchoolColorFromMask(mask)
+-- Returns { r = 1.0, g = 0.3, b = 0.0 } (or the user's configured Fire color)
+
+if color then
+    myFontString:SetTextColor(color.r, color.g, color.b)
+end
+```
+
+## Configuring school colors
+
+School colors are configurable per-school in the **Media** tab of the configuration panel. Changes take effect immediately for all new scroll text. The colors are stored in:
+
+```lua
+profile.media.schoolColors = {
+    physical = { r, g, b },
+    holy     = { r, g, b },
+    fire     = { r, g, b },
+    nature   = { r, g, b },
+    frost    = { r, g, b },
+    shadow   = { r, g, b },
+    arcane   = { r, g, b },
+}
+```

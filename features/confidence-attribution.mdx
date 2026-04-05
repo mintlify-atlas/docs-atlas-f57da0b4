@@ -1,0 +1,85 @@
+---
+title: 'Confidence attribution'
+description: 'How KSBT uses combat log source flags and confidence scoring to display only your damage and heals — even in large group content.'
+---
+
+In solo play, every hit floating off a target is yours. In a group or raid, dozens of players are striking the same enemies simultaneously. The default WoW floating combat text shows **all** incoming damage on a target, making it impossible to tell what you actually did. KSBT solves this with a confidence-based attribution engine that filters events before they reach your screen.
+
+## The problem
+
+When 20 players attack the same boss, the game generates a separate combat event for every source. Without filtering, floating numbers from your guildmates' spells crowd your display alongside your own. The signal-to-noise ratio collapses, and the text becomes meaningless.
+
+## How KSBT attributes events to you
+
+KSBT reads the `sourceFlags` field from each `COMBAT_LOG_EVENT_UNFILTERED` payload. Every entity in WoW combat is tagged with a set of bitmask flags describing its relationship to the local player. KSBT checks two specific bits:
+
+| Flag | Hex value | Meaning |
+|---|---|---|
+| `FLAG_MINE` (`COMBATLOG_OBJECT_AFFILIATION_MINE`) | `0x00000001` | The entity is controlled by or belongs to you |
+| `FLAG_PLAYER` (`COMBATLOG_OBJECT_TYPE_PLAYER`) | `0x00000400` | The entity is a player character |
+
+An outgoing event is attributed to you only when **both** bits are set in `sourceFlags`. Incoming events are checked against `destFlags` with the same logic. Because GUIDs can be secret values in restricted content (boss encounters, M+), KSBT performs all flag comparisons inside `pcall` to avoid tainting the UI stack.
+
+```lua
+local function IsPlayerMine(flags)
+    if not flags then return false end
+    local ok, result = pcall(function()
+        return band(flags, FLAG_MINE) ~= 0 and band(flags, FLAG_PLAYER) ~= 0
+    end)
+    return ok and result or false
+end
+```
+
+## Confidence scoring
+
+Flag-based attribution handles most cases cleanly, but some event types are ambiguous — periodic effects, pet damage, and auto-attacks require additional signal. KSBT assigns a confidence score from multiple factors and compares the result against a threshold before emitting.
+
+| Factor | Constant | Value |
+|---|---|---|
+| Direct cast (you pressed the button) | `CONFIDENCE_DIRECT_CAST` | `0.7` |
+| Auto-attack | `CONFIDENCE_AUTO_ATTACK` | `0.3` |
+| Pet ownership | `CONFIDENCE_PET_OWNERSHIP` | `0.5` |
+| Active aura on target | `CONFIDENCE_ACTIVE_AURA` | `0.2` |
+
+Factors combine additively and are capped at `1.0`. The required score depends on your current group context:
+
+| Context | Threshold |
+|---|---|
+| Solo | `0.6` |
+| Group / raid | `0.85` |
+
+The group threshold is intentionally stricter because the probability of a false positive from another player's event is much higher when you share a target with many others.
+
+## Attribution pipeline
+
+<Steps>
+  <Step title="Event received">
+    `COMBAT_LOG_EVENT_UNFILTERED` fires. KSBT's handler calls `GetCombatLogInfo()` to retrieve the full payload including `sourceFlags` and `destFlags`.
+  </Step>
+  <Step title="Source flags checked">
+    `IsPlayerMine(sourceFlags)` is evaluated. If both `FLAG_MINE` and `FLAG_PLAYER` are set, the event is a candidate for outgoing display. The same check on `destFlags` identifies incoming events.
+  </Step>
+  <Step title="Confidence scored">
+    The event type determines which confidence factors apply. A direct spell cast contributes `0.7`; a periodic tick from an aura you applied also adds `0.2` if the target has your aura; auto-attacks contribute `0.3`.
+  </Step>
+  <Step title="Threshold compared">
+    The accumulated score is compared against `CONFIDENCE_THRESHOLD_SOLO` (`0.6`) or `CONFIDENCE_THRESHOLD_GROUP` (`0.85`) depending on whether you are in a group.
+  </Step>
+  <Step title="Emit or suppress">
+    Events that meet the threshold are passed to `Display:Emit()`. Events below the threshold are silently dropped. With debug level 2 (`CONFIDENCE`), suppressed events are logged for inspection.
+  </Step>
+</Steps>
+
+## Deduplication
+
+Some events arrive through both CLEU and `UNIT_COMBAT` in the same frame. KSBT retains the last `30` event fingerprints (`FINGERPRINT_HISTORY_SIZE = 30`) and skips any event whose fingerprint has been seen recently, preventing duplicate text from appearing on screen.
+
+## CLEU vs UNIT_COMBAT fallback
+
+<Note>
+On WoW: Midnight, `COMBAT_LOG_EVENT_UNFILTERED` and its associated API (`CombatLogGetCurrentEventInfo`) have been removed. When the API is unavailable, KSBT automatically switches to a **spell-cast correlation** fallback.
+
+In this mode, KSBT tracks `UNIT_SPELLCAST_SUCCEEDED` events on the player unit. When a `UNIT_COMBAT` event arrives on the `"target"` unit, it is accepted as yours only if a player spell cast completed within the last **400 ms**. This correctly attributes all spell and ability damage. Auto-attacks have no preceding cast event and are skipped in this mode.
+
+The fallback is selected at addon load time based on whether the CLEU API exists — no user configuration is required.
+</Note>
